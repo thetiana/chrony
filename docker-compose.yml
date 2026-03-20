@@ -1,0 +1,34 @@
+services:
+  chrony:
+    build:
+      context: .
+    environment:
+      CHRONY_DRIFTFILE: /var/lib/chrony/drift
+      CHRONY_RTCSYNC: ""
+      CHRONY_MAKESTEP: 1 3
+      CHRONY_ALLOW_1: 0.0.0.0/0
+      CHRONY_BINDADDRESS: 0.0.0.0
+      CHRONY_SERVER_1: 0.pool.ntp.org iburst
+      CHRONY_SERVER_2: 1.pool.ntp.org iburst
+      CHRONY_REFCLOCK_1: SHM 0 refid GPS offset 0.5 delay 0.2
+      CHRONY_REFCLOCK_2: PPS /dev/pps0 refid PPS prefer
+      CHRONY_REFCLOCK_3: PHC /dev/ptp0 refid PTP poll 0 dpoll -2 offset 0
+      CHRONY_LOCAL: stratum 10
+      CHRONY_LOGDIR: /var/log/chrony
+      CHRONY_LOG: measurements statistics tracking
+    # Required capabilities.
+    cap_add:
+      - SYS_TIME
+      - SYS_NICE
+    # Optional devices and shared memory.
+    devices:
+      - /dev/pps0:/dev/pps0
+      - /dev/pps1:/dev/pps1
+      - /dev/ptp0:/dev/ptp0
+    volumes:
+      - /dev/shm:/dev/shm
+      - chrony-data:/var/lib/chrony
+    restart: unless-stopped
+
+volumes:
+  chrony-data:
